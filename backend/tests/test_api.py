@@ -194,10 +194,13 @@ def test_system_status(app_client: TestClient):
 # ── Launch Args ─────────────────────────────────────────────────────────────
 
 
-def test_profile_launch_args_default_empty(app_client: TestClient):
+def test_profile_launch_args_default_args(app_client: TestClient):
     resp = app_client.post("/api/profiles", json={"name": "NoArgs"})
     assert resp.status_code == 201
-    assert resp.json()["launch_args"] == []
+    assert resp.json()["launch_args"] == [
+        "--fingerprint-noise=false",
+        "--fingerprint-storage-quota=500",
+    ]
 
 
 def test_profile_launch_args_create(app_client: TestClient):

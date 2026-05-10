@@ -7,6 +7,12 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 
+DEFAULT_LAUNCH_ARGS = [
+    "--fingerprint-noise=false",
+    "--fingerprint-storage-quota=500",
+]
+
+
 class ProfileCreate(BaseModel):
     name: str
     fingerprint_seed: int | None = None  # random if not set
@@ -27,7 +33,7 @@ class ProfileCreate(BaseModel):
     clipboard_sync: bool = True
     auto_launch: bool = False
     color_scheme: Literal["light", "dark", "no-preference"] | None = None
-    launch_args: list[str] = Field(default_factory=list)
+    launch_args: list[str] = Field(default_factory=lambda: DEFAULT_LAUNCH_ARGS.copy())
     notes: str | None = None
     tags: list[TagCreate] | None = None
 

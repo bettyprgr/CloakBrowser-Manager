@@ -104,7 +104,10 @@ def test_create_profile_defaults(tmp_db: Path):
     assert p["headless"] == 0
     assert p["geoip"] == 0
     assert p["human_preset"] == "default"
-    assert p["launch_args"] == []
+    assert p["launch_args"] == [
+        "--fingerprint-noise=false",
+        "--fingerprint-storage-quota=500",
+    ]
 
 
 def test_create_profile_with_launch_args(tmp_db: Path):
@@ -120,7 +123,10 @@ def test_get_profile_launch_args_roundtrip(tmp_db: Path):
 
 def test_update_profile_launch_args(tmp_db: Path):
     p = db.create_profile("Args")
-    assert p["launch_args"] == []
+    assert p["launch_args"] == [
+        "--fingerprint-noise=false",
+        "--fingerprint-storage-quota=500",
+    ]
     updated = db.update_profile(p["id"], launch_args=["--new-flag"])
     assert updated["launch_args"] == ["--new-flag"]
 
@@ -137,7 +143,10 @@ def test_list_profiles_includes_launch_args(tmp_db: Path):
     profiles = db.list_profiles()
     args_by_name = {p["name"]: p["launch_args"] for p in profiles}
     assert args_by_name["A"] == ["--arg1"]
-    assert args_by_name["B"] == []
+    assert args_by_name["B"] == [
+        "--fingerprint-noise=false",
+        "--fingerprint-storage-quota=500",
+    ]
 
 
 # ── get_profile ──────────────────────────────────────────────────────────────

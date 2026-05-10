@@ -13,6 +13,10 @@ from typing import Any
 
 DATA_DIR = Path("/data")
 DB_PATH = DATA_DIR / "profiles.db"
+DEFAULT_LAUNCH_ARGS = [
+    "--fingerprint-noise=false",
+    "--fingerprint-storage-quota=500",
+]
 
 
 @contextmanager
@@ -94,6 +98,7 @@ def create_profile(
     user_data_dir = str(DATA_DIR / "profiles" / profile_id)
     now = _now()
     tags = fields.pop("tags", None) or []
+    launch_args = fields.get("launch_args") if "launch_args" in fields else DEFAULT_LAUNCH_ARGS
 
     with get_db() as conn:
         conn.execute(
@@ -123,7 +128,7 @@ def create_profile(
                 fields.get("clipboard_sync", True),
                 fields.get("auto_launch", False),
                 fields.get("color_scheme"),
-                json.dumps(fields.get("launch_args") or []),
+                json.dumps(launch_args or []),
                 fields.get("notes"),
                 user_data_dir, now, now,
             ),

@@ -228,7 +228,7 @@ class BrowserManager:
                 user_agent=profile.get("user_agent") or None,
                 viewport={
                     "width": profile.get("screen_width", 1920),
-                    "height": profile.get("screen_height", 1080) - 133,
+                    "height": profile.get("screen_height", 1080),
                 },
                 env={**os.environ, "DISPLAY": f":{display}"},
             )

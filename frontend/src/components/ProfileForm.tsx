@@ -9,9 +9,15 @@ interface ProfileFormProps {
   onCancel: () => void;
 }
 
+const DEFAULT_LAUNCH_ARGS = [
+  "--fingerprint-noise=false",
+  "--fingerprint-storage-quota=500",
+];
+
 const RESOLUTION_PRESETS: Record<string, { width: number; height: number }> = {
   "1920 × 1080 (Full HD)": { width: 1920, height: 1080 },
   "2560 × 1440 (QHD)": { width: 2560, height: 1440 },
+  "1440 × 960": { width: 1440, height: 960 },
   "1366 × 768 (HD)": { width: 1366, height: 768 },
   "1440 × 900": { width: 1440, height: 900 },
   "1536 × 864": { width: 1536, height: 864 },
@@ -30,44 +36,119 @@ const TAG_COLORS = [
 ];
 
 const GPU_PRESETS: Record<string, { vendor: string; renderer: string }> = {
+  "NVIDIA RTX 3060": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 (0x00002504) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 3060 Ti": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Ti (0x00002486) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
   "NVIDIA RTX 3070": {
     vendor: "Google Inc. (NVIDIA)",
     renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 3080": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 (0x00002206) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 4060": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 4060 Ti": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 Ti (0x00002803) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   },
   "NVIDIA RTX 4070": {
     vendor: "Google Inc. (NVIDIA)",
     renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   },
-  "AMD RX 6800 XT": {
+  "NVIDIA RTX 4070 SUPER": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 SUPER (0x00002783) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 4070 Ti SUPER": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 Ti SUPER (0x00002705) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 4080 SUPER": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 SUPER (0x00002702) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 5070": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 5070 Ti": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 Ti (0x00002F02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "NVIDIA RTX 5080": {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 5080 (0x00002C02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "AMD RX 6600": {
     vendor: "Google Inc. (AMD)",
-    renderer: "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    renderer: "ANGLE (AMD, AMD Radeon RX 6600 (0x000073FF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   },
-  "Intel UHD 770": {
-    vendor: "Google Inc. (Intel)",
-    renderer: "ANGLE (Intel, Intel(R) UHD Graphics 770 (0x00004680) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "AMD RX 6650 XT": {
+    vendor: "Google Inc. (AMD)",
+    renderer: "ANGLE (AMD, AMD Radeon RX 6650 XT (0x000073EF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   },
-  "Apple M3 (macOS)": {
-    vendor: "Google Inc. (Apple)",
-    renderer: "ANGLE (Apple, ANGLE Metal Renderer: Apple M3, Unspecified Version)",
+  "AMD RX 7600": {
+    vendor: "Google Inc. (AMD)",
+    renderer: "ANGLE (AMD, AMD Radeon RX 7600 (0x00007481) Direct3D11 vs_5_0 ps_5_0, D3D11)",
   },
+  "AMD RX 7600 XT": {
+    vendor: "Google Inc. (AMD)",
+    renderer: "ANGLE (AMD, AMD Radeon RX 7600 XT (0x00007480) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "AMD RX 7700 XT": {
+    vendor: "Google Inc. (AMD)",
+    renderer: "ANGLE (AMD, AMD Radeon RX 7700 XT (0x00007475) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "AMD RX 7800 XT": {
+    vendor: "Google Inc. (AMD)",
+    renderer: "ANGLE (AMD, AMD Radeon RX 7800 XT (0x0000747E) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+  "AMD RX 9070 XT": {
+    vendor: "Google Inc. (AMD)",
+    renderer: "ANGLE (AMD, AMD Radeon RX 9070 XT (0x0000755D) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  },
+};
+
+const getRandomGpuPreset = () => {
+  const presets = Object.values(GPU_PRESETS);
+  return presets[Math.floor(Math.random() * presets.length)] ?? {
+    vendor: "Google Inc. (NVIDIA)",
+    renderer: "ANGLE (NVIDIA, NVIDIA GeForce RTX 4060 (0x00002882) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  };
 };
 
 export function ProfileForm({ profile, onSave, onDelete, onCancel }: ProfileFormProps) {
   const isEdit = profile !== null;
 
-  const [form, setForm] = useState<ProfileCreateData>({
-    name: "",
-    platform: "windows",
-    screen_width: 1920,
-    screen_height: 1080,
-    humanize: false,
-    human_preset: "default",
-    headless: false,
-    geoip: false,
-    clipboard_sync: true,
-    auto_launch: false,
-    launch_args: [],
-    tags: [],
+  const [form, setForm] = useState<ProfileCreateData>(() => {
+    const gpuPreset = getRandomGpuPreset();
+    return {
+      name: "",
+      proxy: "socks5://",
+      locale: "en-US",
+      platform: "windows",
+      screen_width: 1440,
+      screen_height: 960,
+      gpu_vendor: gpuPreset.vendor,
+      gpu_renderer: gpuPreset.renderer,
+      humanize: true,
+      human_preset: "default",
+      headless: false,
+      geoip: true,
+      clipboard_sync: true,
+      auto_launch: false,
+      launch_args: [...DEFAULT_LAUNCH_ARGS],
+      tags: [],
+    };
   });
 
   const [saving, setSaving] = useState(false);

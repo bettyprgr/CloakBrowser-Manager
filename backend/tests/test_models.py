@@ -62,7 +62,10 @@ def test_profile_create_all_fields():
 
 def test_profile_create_launch_args_default():
     p = ProfileCreate(name="Test")
-    assert p.launch_args == []
+    assert p.launch_args == [
+        "--fingerprint-noise=false",
+        "--fingerprint-storage-quota=500",
+    ]
 
 
 def test_profile_create_with_launch_args():
